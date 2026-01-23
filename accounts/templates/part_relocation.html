@@ -1,0 +1,77 @@
+{% extends 'base.html' %}
+{% block content %}
+
+<div class="page-box">
+
+    <a href="/dashboard/" class="back-btn">←</a>
+
+    <h2 class="page-title">Part Re-Location</h2>
+
+    <div class="inner-box">
+
+        <form method="post">
+            {% csrf_token %}
+
+            <h4>FROM</h4>
+
+            <label>Location Barcode</label>
+            <input type="text"
+                   name="from_location_barcode"
+                   autocomplete="off"
+                   required>
+
+            {% if from_location_error %}
+            <p style="color:red; font-size:12px;">{{ from_location_error }}</p>
+            {% endif %}
+
+
+
+            <label>Box Barcode</label>
+            <input type="text"
+                   name="from_box_barcode"
+                   autocomplete="off"
+                   required>
+
+            {% if from_box_error %}
+            <p style="color:red; font-size:12px;">{{ from_box_error }}</p>
+            {% endif %}
+
+
+
+            <hr>
+
+            <h4>TO</h4>
+
+            <label>Location Barcode</label>
+            <input type="text"
+                   name="to_location_barcode"
+                   autocomplete="off"
+                   required>
+
+            <label>Box Barcode</label>
+            <input type="text"
+                   name="to_box_barcode"
+                   autocomplete="off"
+                   required>
+
+            {% if to_box_error %}
+            <p style="color:red; font-size:12px;">{{ to_box_error }}</p>
+            {% endif %}
+
+
+            <button type="submit">Submit</button>
+        </form>
+
+        {% if error %}
+            <p style="color:red; font-weight:bold;">{{ error }}</p>
+        {% endif %}
+
+        {% if success %}
+            <p style="color:green; font-weight:bold;">{{ success }}</p>
+        {% endif %}
+
+    </div>
+
+</div>
+
+{% endblock %}

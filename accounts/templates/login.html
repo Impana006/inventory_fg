@@ -1,0 +1,51 @@
+{% extends 'base.html' %}
+{% block content %}
+<div class="page-box">
+
+<!-- YOUR EXISTING HTML (UNCHANGED) -->
+
+</div>
+{% endblock %}
+
+
+
+
+
+
+
+{% extends 'base.html' %}
+{% block body_class %}login-page{% endblock %}
+
+{% block content %}
+<div class="container">
+    <div class="panel-container">
+
+        <!-- FORM SIDE -->
+        <div class="form-container">
+            <h2>Employee Login</h2>
+            <form method="post">
+                {% csrf_token %}
+                <input name="username" placeholder="Employee ID">
+                <input type="password" name="password" placeholder="Password">
+                <button type="submit">Login</button>
+            </form>
+        </div>
+
+        <!-- OVERLAY -->
+        <div class="overlay-container">
+            <div class="overlay">
+                <h1>New Here?</h1>
+                <p>Register to access inventory system</p>
+            </div>
+        </div>
+
+    </div>
+</div>
+<button type="submit">Login</button>
+
+<p class="switch-text">
+    New user?
+    <span onclick="switchToRegister()">Register here</span>
+</p>
+
+{% endblock %}

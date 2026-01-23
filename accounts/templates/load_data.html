@@ -1,0 +1,177 @@
+{% extends 'base.html' %}
+{% block content %}
+
+<div class="page-box">
+
+    <a href="/dashboard/" class="back-btn">←</a>
+
+    <h2 class="page-title">Load</h2>
+
+    <div class="inner-box">
+
+        <form method="post">
+            {% csrf_token %}
+
+            <!-- SHOP ORDER BARCODE -->
+            <label>Shop Order Barcode :</label>
+            <input type="text"
+                   id="barcode"
+                   name="barcode"
+                   autofocus
+                   autocomplete="off">
+
+            <small id="barcode-error"
+                   style="color:red; display:none; font-size:12px;">
+                Invalid Shop Order Barcode
+            </small>
+
+            <!-- AUTOFILL FIELDS -->
+            <label>Shop Order No</label>
+            <input id="shop_order_number" readonly>
+
+            <label>Quantity</label>
+            <input id="quantity" readonly>
+
+            <label>Part Code</label>
+            <input id="partcode" readonly>
+
+            <label>Plant Code</label>
+            <input id="plant_code" readonly>
+
+            <!-- LOCATION BARCODE -->
+            <label>Location Barcode</label>
+            <input type="text"
+                   id="location_barcode"
+                   name="location_barcode"
+                   value="{{ record.location_barcode|default:'' }}"
+                   {% if record.location_barcode %}readonly{% endif %}>
+
+            <!-- BOX BARCODE -->
+            <label>Box Barcode</label>
+            <input type="text"
+                   id="box_barcode"
+                   name="box_barcode"
+                   value="{{ record.box_barcode|default:'' }}"
+                   {% if record.box_barcode %}readonly{% endif %}>
+
+            <!-- VALIDATION / SUBMIT -->
+            {% if success %}
+                <!-- Do nothing here, success message will show below -->
+            {% elif record.location_barcode and record.box_barcode %}
+                <p style="color:red; font-weight:bold; margin-top:10px;">
+                    Location and Box Barcode already located
+                </p>
+            {% else %}
+                <button type="submit">Submit</button>
+            {% endif %}
+
+
+            {% if success %}
+                <p style="color:green; font-weight:bold; margin-top:10px;">
+                    {{ success }}
+                </p>
+            {% endif %}
+
+            {% if error %}
+                <p style="color:red; font-weight:bold; margin-top:10px;">
+                    {{ error }}
+                </p>
+            {% endif %}
+
+        </form>
+
+    </div>
+
+</div>
+
+<!-- JS -->
+<script>
+const barcodeInput = document.getElementById("barcode");
+const errorMsg = document.getElementById("barcode-error");
+
+const shopOrderInput = document.getElementById("shop_order_number");
+const qtyInput = document.getElementById("quantity");
+const partcodeInput = document.getElementById("partcode");
+const plantInput = document.getElementById("plant_code");
+
+const locationInput = document.getElementById("location_barcode");
+const boxInput = document.getElementById("box_barcode");
+
+function clearFields() {
+    shopOrderInput.value = "";
+    qtyInput.value = "";
+    partcodeInput.value = "";
+    plantInput.value = "";
+}
+
+function clearLocationFields() {
+    locationInput.value = "";
+    boxInput.value = "";
+}
+
+barcodeInput.addEventListener("input", function () {
+    const barcode = this.value.trim();
+
+    clearFields();
+    clearLocationFields();
+    errorMsg.style.display = "block";
+
+    if (barcode.length !== 15) {
+        return;
+    }
+
+    fetch(`/load-autofill/?barcode=${barcode}`)
+        .then(response => {
+            if (!response.ok) throw new Error("Invalid");
+            return response.json();
+        })
+        .then(data => {
+            errorMsg.style.display = "none";
+
+            shopOrderInput.value = data.shop_order_number;
+            qtyInput.value = data.quantity;
+            partcodeInput.value = data.partcode;
+            plantInput.value = data.plant_code;
+
+            // 🔥 reload ONCE with barcode (server decides lock)
+            window.location.href = `/load/?barcode=${barcode}`;
+        })
+        .catch(() => {
+            errorMsg.style.display = "block";
+            clearFields();
+            clearLocationFields();
+        });
+});
+</script>
+
+<script>
+document.addEventListener("DOMContentLoaded", function () {
+    const params = new URLSearchParams(window.location.search);
+    const barcode = params.get("barcode");
+
+    if (barcode && barcode.length === 15) {
+        barcodeInput.value = barcode;
+
+        fetch(`/load-autofill/?barcode=${barcode}`)
+            .then(response => {
+                if (!response.ok) throw new Error("Invalid");
+                return response.json();
+            })
+            .then(data => {
+                errorMsg.style.display = "none";
+
+                shopOrderInput.value = data.shop_order_number;
+                qtyInput.value = data.quantity;
+                partcodeInput.value = data.partcode;
+                plantInput.value = data.plant_code;
+            })
+            .catch(() => {
+                errorMsg.style.display = "block";
+                clearFields();
+                clearLocationFields();
+            });
+    }
+});
+</script>
+
+{% endblock %}

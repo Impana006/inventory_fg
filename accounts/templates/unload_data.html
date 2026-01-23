@@ -1,0 +1,71 @@
+{% extends 'base.html' %}
+{% block content %}
+
+<div class="page-box">
+
+    <a href="/dashboard/" class="back-btn">←</a>
+
+    <h2 class="page-title">Unload</h2>
+
+    <div class="inner-box">
+
+        <!-- SEARCH FORM -->
+        <form method="post">
+            {% csrf_token %}
+            Search by Shop Order Number:
+            <input type="text" name="search" required>
+            <button type="submit">Search</button>
+        </form>
+
+        <hr>
+
+        <!-- RECORD FOUND -->
+        {% if record %}
+            <form method="post">
+                {% csrf_token %}
+                <input type="hidden" name="record_id" value="{{ record.row_id }}">
+
+
+                <label>Plant Code</label>
+                <input value="{{ record.plant_code }}" readonly><br>
+
+                <label>Part Code</label>
+                <input value="{{ record.partcode }}" readonly><br>
+
+                <label>Shop Order Barcode</label>
+                <input value="{{ record.shop_order_barcode }}" readonly><br>
+
+                <label>Location Barcode</label>
+                <input value="{{ record.location_barcode }}" readonly><br>
+
+                <label>Lot / Box Barcode</label>
+                <input value="{{ record.box_barcode }}" readonly><br>
+
+                <b>Current Quantity: {{ record.quantity }}</b><br><br>
+
+                <label>Remove Quantity</label>
+                <input type="number" name="remove_qty" min="1" required>
+
+                <button type="submit">Update Quantity</button>
+            </form>
+        {% endif %}
+
+        <!-- ERROR MESSAGE -->
+        {% if error %}
+            <p style="color:red; font-weight:bold; margin-top:10px;">
+                {{ error }}
+            </p>
+        {% endif %}
+
+        <!-- SUCCESS MESSAGE -->
+        {% if success %}
+            <p style="color:green; font-weight:bold; margin-top:10px;">
+                {{ success }}
+            </p>
+        {% endif %}
+
+    </div>
+
+</div>
+
+{% endblock %}

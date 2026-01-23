@@ -1,0 +1,47 @@
+{% extends 'base.html' %}
+{% block body_class %}register-page{% endblock %}
+
+{% block content %}
+<div class="container">
+    <div class="panel-container">
+
+        <!-- FORM SIDE -->
+        <div class="form-container">
+            <h2>Register Employee</h2>
+            <form method="post">
+                {% csrf_token %}
+                <input name="employee_id" placeholder="Employee ID">
+                <input name="name" placeholder="Name">
+                <input name="email" placeholder="Email">
+                <input type="text" name="employee_id" placeholder="Employee ID">
+
+                <select name="user_type">
+                    <option value="supervisor">Supervisor</option>
+                    <option value="operator">Operator</option>
+                </select>
+
+                <input type="password" name="password" placeholder="Password">
+                <input type="password" name="confirm_password" placeholder="Confirm Password">
+
+                <button type="submit">Register</button>
+            </form>
+        </div>
+
+        <!-- OVERLAY -->
+        <div class="overlay-container">
+            <div class="overlay">
+                <h1>Welcome Back</h1>
+                <p>Login with your employee credentials</p>
+            </div>
+        </div>
+
+    </div>
+</div>
+<button type="submit">Register</button>
+
+<p class="switch-text">
+    Already registered?
+    <span onclick="switchToLogin()">Login here</span>
+</p>
+
+{% endblock %}

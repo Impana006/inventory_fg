@@ -1,0 +1,18 @@
+{% load static %}
+<!DOCTYPE html>
+<html>
+<head>
+    <!-- Local copy of Google Fonts CSS -->
+    <link rel="stylesheet" href="{% static 'css/tinos.css' %}">
+
+    <!-- Main styles -->
+    <link rel="stylesheet" href="{% static 'css/style.css' %}">
+</head>
+<body class="{% block body_class %}{% endblock %}">
+
+    <div id="page-transition"></div>
+
+    {% block content %}{% endblock %}
+
+</body>
+</html>

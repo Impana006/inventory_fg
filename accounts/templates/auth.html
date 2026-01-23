@@ -1,0 +1,91 @@
+{% load static %}
+<!DOCTYPE html>
+<html>
+<head>
+    <link rel="stylesheet" href="{% static 'css/style.css' %}">
+</head>
+<body>
+
+<div class="container" id="container"
+     data-login-failed="{{ login_failed}}">
+
+
+
+
+
+    <!-- REGISTER -->
+    <div class="form-container sign-up-container">
+        <form method="post" action="/register/">
+            {% csrf_token %}
+            <h2 class="dashboard-title">
+                Register
+            </h2>
+
+            <input name="employee_id" placeholder="Employee ID">
+            <input name="name" placeholder="Name">
+            <input name="email" placeholder="Email">
+
+            <select name="user_type">
+                <option value="supervisor">Supervisor</option>
+                <option value="operator">Operator</option>
+            </select>
+
+            <input type="password" name="password" placeholder="Password">
+            <input type="password" name="confirm_password" placeholder="Confirm Password">
+
+            <button type="submit">Register</button>
+
+            <p class="switch-text">
+                Already registered?
+                <span onclick="switchToLogin()">Login here</span>
+            </p>
+        </form>
+    </div>
+
+    <!-- LOGIN -->
+    <div class="form-container sign-in-container">
+        <form method="post" action="/">
+            {% csrf_token %}
+            <h2 class="dashboard-title">
+                Employee Login
+            </h2>
+
+            <input name="username"
+                   placeholder="Employee ID"
+                   autocomplete="off">
+
+            <input type="password"
+                   name="password"
+                   placeholder="Password"
+                   autocomplete="new-password">
+
+            <button type="submit">Login</button>
+
+            <p class="switch-text">
+                New user?
+                <span onclick="switchToRegister()">Then please Register</span>
+            </p>
+        </form>
+    </div>
+
+    <!-- RED OVERLAY (VISUAL ONLY) -->
+    <div class="overlay-container">
+        <div class="overlay">
+            <div class="overlay-panel overlay-left">
+                <img  src="{% static 'image/auth_banner.png' %}" class="overlay-img">
+                <h1 style="text-align: center;">Hello!</h1>
+                
+            </div>
+            <div class="overlay-panel overlay-right">
+                
+                <h1 style="text-align: center;">Welcome Back</h1>
+                <p style="text-align: center;">Login to continue</p>
+            </div>
+        </div>
+    </div>
+
+</div>
+
+<script src="{% static 'js/auth.js' %}"></script>
+</body>
+</html>

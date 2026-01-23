@@ -1,0 +1,39 @@
+{% extends 'base.html' %}
+{% block content %}
+
+<div class="page-box">
+
+    <a href="/dashboard/" class="back-btn">←</a>
+
+    <h2 class="page-title">User Data</h2>
+
+    <div class="inner-box table-center">
+
+        <table style="text-align: center;">
+            <tr>
+                <th>Employee ID</th>
+                <th>Name</th>
+                <th>User Type</th>
+                <th>Reset Password</th>
+            </tr>
+
+            {% for u in users %}
+            <tr>
+                <td>{{ u.employee_id }}</td>
+                <td>{{ u.name }}</td>
+                <td>{{ u.user_type }}</td>
+                <td>
+                    <a href="/admin/auth/user/{{ u.user.id }}/change/"
+                       target="_blank"
+                       class="btn reset-btn">
+                        Reset
+                    </a>
+                </td>
+            </tr>
+            {% endfor %}
+        </table>
+
+    </div>
+</div>
+
+{% endblock %}
