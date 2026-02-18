@@ -1,0 +1,222 @@
+{% extends 'base.html' %}
+{% load static %}
+{% block content %}
+
+<style>
+.reports-grid{
+    display:grid;
+    grid-template-columns: 1fr 1fr;
+    gap:25px;
+    margin-top:20px;
+}
+
+.report-card{
+    background:#f4f4f4;
+    padding:20px;
+    border-radius:14px;
+    box-shadow:0 10px 25px rgba(0,0,0,0.15);
+    max-width: 520px;   /* 👈 controls box width */
+    margin: 0 auto;
+}
+
+.report-card h3{
+    text-align:center;
+    margin-bottom:15px;
+    font-weight:600;
+}
+
+/* IMPORTANT: wrapper gives chart height */
+.chart-wrapper{
+    position:relative;
+    width:100%;
+    height:340px;
+}
+
+.chart-wrapper canvas{
+    width:100% !important;
+    height:100% !important;
+}
+
+.report-full{
+    grid-column: span 2;
+    max-width: 900px;
+}
+
+/* Mobile layout */
+@media (max-width:768px){
+    .reports-grid{
+        grid-template-columns: 1fr;
+    }
+    
+    .report-card{
+        max-width: 100%;
+    }
+    .report-full{
+        grid-column: span 1;
+    }
+}
+</style>
+
+<div class="page-box">
+    
+    {% if request.user.is_authenticated %}
+
+    <!-- Back → Dashboard -->
+    <div style="position:fixed; top:8px; left:8px; z-index:9999;">
+        <a href="{% url 'dashboard' %}"
+           style="
+                padding:4px 10px;
+                font-size:12px;
+                border-radius:14px;
+                background:#222;
+                color:#fff;
+                box-shadow:0 6px 14px rgba(0,0,0,0.25);
+                text-decoration:none;
+                display:inline-block;">
+            ← Back
+        </a>
+    </div>
+
+    <!-- Username + Logout -->
+    <div style="position:fixed; top:8px; right:8px; display:flex; gap:6px; z-index:9999;">
+        <div style="
+            padding:4px 10px;
+            font-size:12px;
+            border-radius:14px;
+            background:#fff;
+            box-shadow:0 6px 14px rgba(0,0,0,0.25);
+            font-weight:600;
+            max-width:120px;
+            overflow:hidden;
+            text-overflow:ellipsis;
+            white-space:nowrap;">
+            {{ request.user.username }}
+        </div>
+
+        <a href="/logout/"
+           style="
+                padding:4px 10px;
+                font-size:12px;
+                border-radius:14px;
+                background:#b00020;
+                color:#fff;
+                text-decoration:none;
+                box-shadow:0 6px 14px rgba(0,0,0,0.25);">
+            Logout
+        </a>
+    </div>
+
+    {% endif %}
+
+    <h2 class="page-title">Reports Dashboard</h2>
+
+    <div class="reports-grid">
+
+        <div class="report-card">
+            <h3>Current Distribution</h3>
+            <div class="chart-wrapper">
+                <canvas id="pieChart"></canvas>
+            </div>
+        </div>
+
+        <div class="report-card">
+            <h3>Time Spent Individually</h3>
+            <div class="chart-wrapper">
+                <canvas id="barChart"></canvas>
+            </div>
+        </div>
+
+        <div class="report-card report-full">
+            <h3>Transaction Growth Trend</h3>
+            <div class="chart-wrapper">
+                <canvas id="lineChart"></canvas>
+            </div>
+        </div>
+
+    </div>
+</div>
+
+<!-- Load Chart.js ONLY ONCE -->
+<script src="{% static 'js/chart.js' %}"></script>
+
+<script>
+let pieChart, barChart, lineChart;
+
+function createCharts(data){
+
+    pieChart = new Chart(document.getElementById('pieChart'), {
+        type:'pie',
+        data:{
+            labels:['Default (FSHP)','Unload (FGDRP)','Relocate (TRF)'],
+            datasets:[{ data:data.pie }]
+        },
+        options:{
+            responsive:true,
+            maintainAspectRatio:false,
+            plugins:{ legend:{ position:'bottom' } }
+        }
+    });
+
+    barChart = new Chart(document.getElementById('barChart'), {
+        type:'bar',
+        data:{
+            labels:['FSHP','FGDRP','TRF'],
+            datasets:[{ data:data.bar }]
+        },
+        options:{
+            responsive:true,
+            maintainAspectRatio:false,
+            plugins:{ legend:{ display:false } }
+        }
+    });
+
+    lineChart = new Chart(document.getElementById('lineChart'), {
+        type:'line',
+        data:{
+            labels:data.line.serials,
+            datasets:[
+                {label:'FSHP', data:data.line.fshp, tension:0.3},
+                {label:'FGDRP', data:data.line.fgdrp, tension:0.3},
+                {label:'TRF', data:data.line.trf, tension:0.3},
+            ]
+        },
+        options:{
+            responsive:true,
+            maintainAspectRatio:false,
+            plugins:{ legend:{ position:'bottom' } },
+            scales:{ x:{ display:false } }
+        }
+    });
+}
+
+function updateCharts(data){
+    pieChart.data.datasets[0].data = data.pie;
+    pieChart.update();
+
+    barChart.data.datasets[0].data = data.bar;
+    barChart.update();
+
+    lineChart.data.labels = data.line.serials;
+    lineChart.data.datasets[0].data = data.line.fshp;
+    lineChart.data.datasets[1].data = data.line.fgdrp;
+    lineChart.data.datasets[2].data = data.line.trf;
+    lineChart.update();
+}
+
+function fetchData(first=false){
+    fetch('data/')
+    .then(res=>res.json())
+    .then(data=>{
+        if(first){
+            createCharts(data);
+        }else{
+            updateCharts(data);
+        }
+    });
+}
+
+fetchData(true);
+setInterval(()=>fetchData(false), 4000);
+</script>
+
+{% endblock %}

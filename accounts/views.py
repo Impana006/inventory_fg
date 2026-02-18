@@ -104,61 +104,103 @@ def get_next_serial_number(prefix, start=17083):
 
 
 
+from django.contrib.auth.models import User
+from django.contrib.auth import authenticate, login
+from django.shortcuts import render, redirect
+from .models import EmployeeProfile
+
+
 def login_view(request):
-    
+
     if request.method == "GET":
         return render(request, "auth.html", {
             "login_failed": "false"
         })
 
-    # 🔵 LOGIN ATTEMPT
     if request.method == "POST":
         username = request.POST.get("username")
         password = request.POST.get("password")
 
-        user = authenticate(
-            request,
-            username=username,
-            password=password
-        )
+        # 1️⃣ Check if user exists
+        try:
+            user_obj = User.objects.get(username=username)
+        except User.DoesNotExist:
+            # Only new user should slide
+            return render(request, "auth.html", {
+                "login_failed": "true"
+            })
 
-        
+        # 2️⃣ VERY IMPORTANT — Check pending BEFORE authenticate
+        profile = EmployeeProfile.objects.get(user=user_obj)
+
+        if profile.status.lower() == "pending":
+            # Stay on login, show green text
+            return render(request, "auth.html", {
+                "login_failed": "not_approved"
+            })
+
+        # 3️⃣ Now check password
+        user = authenticate(request, username=username, password=password)
+
         if user is not None:
             login(request, user)
             return redirect("dashboard")
 
-        
+        # 4️⃣ Wrong password → slide (your original behavior)
         return render(request, "auth.html", {
             "login_failed": "true"
         })
-    
+
+
+
+
 
 def register_view(request):
+
     if request.method == "POST":
-        emp_id = request.POST.get("employee_id")
+        employee_id = request.POST.get("employee_id")
+        name = request.POST.get("name")
+        email = request.POST.get("email")
+        user_type = request.POST.get("user_type")
         password = request.POST.get("password")
 
-        # create user
         user = User.objects.create_user(
-            username=emp_id,
+            username=employee_id,
+            email=email,
             password=password
         )
 
         EmployeeProfile.objects.create(
             user=user,
-            employee_id=emp_id,
-            name=request.POST.get("name"),
-            user_type=request.POST.get("user_type"),
+            employee_id=employee_id,
+            name=name,
+            user_type=user_type,
+            status='pending'
         )
 
-        # ✅ ALWAYS go back to LOGIN page
-        return redirect("login")  # or redirect("/")
+        return render(request, "auth.html", {
+            "register_success": "true",
+            "login_failed": "false"
+        })
 
+    return render(request, "auth.html", {
+        "login_failed": "false"
+    })
 
+from django.contrib.auth.decorators import login_required
 
 @login_required
 def dashboard(request):
-    return render(request, 'dashboard.html')
+    try:
+        role = request.user.employeeprofile.user_type.strip().lower()
+    except:
+        role = ""
+
+    show_user_data = role in ['admin', 'supervisor']
+
+    return render(request, 'dashboard.html', {
+        'show_user_data': show_user_data
+    })
 
 
 
@@ -331,10 +373,62 @@ def unload_data(request):
     })
 
 
+from django.contrib.admin.views.decorators import staff_member_required
+from django.http import HttpResponseForbidden
+from django.contrib.auth.decorators import login_required
+from django.http import HttpResponseForbidden
+from django.shortcuts import render
+from django.http import HttpResponseForbidden
+from django.db.models import Q
+from accounts.models import EmployeeProfile
+from django.contrib.auth.decorators import login_required
+
 @login_required
 def user_data(request):
-    users = EmployeeProfile.objects.all()
-    return render(request, 'user_data.html', {'users': users})
+    role = request.user.employeeprofile.user_type.strip().lower()
+
+    if role not in ['admin', 'supervisor']:
+        return HttpResponseForbidden("Not allowed")
+
+    query = request.GET.get('q')
+    message = None
+
+    # 🔍 SEARCH
+    if query:
+        users = EmployeeProfile.objects.filter(
+            Q(name__icontains=query) |
+            Q(employee_id__icontains=query)
+        )
+        if not users.exists():
+            message = "Invalid Username or Employee ID"
+    else:
+        users = EmployeeProfile.objects.all()
+
+    # 💾 SAVE
+    # 💾 SAVE
+    if request.method == "POST":
+        for u in users:
+            status_val = request.POST.get(f"status_{u.id}")
+            user_type_val = request.POST.get(f"user_type_{u.id}")
+
+            if status_val is not None:
+                u.status = status_val
+
+            if user_type_val is not None:
+                u.user_type = user_type_val
+
+            u.save()
+
+        message = "Saved data successfully"
+
+
+    # 🚨 THIS MUST BE OUTSIDE ALL IF BLOCKS
+    return render(request, 'user_data.html', {
+        'users': users,
+        'message': message
+    })
+
+
 
 
 def logout_view(request):
@@ -469,4 +563,73 @@ def part_relocation(request):
         }
     )
 
+from django.shortcuts import redirect
+from django.http import HttpResponseForbidden
 
+@login_required
+def update_user(request, id):
+    role = request.user.employeeprofile.user_type.lower()
+
+    if role != 'supervisor':
+        return HttpResponseForbidden("Not allowed")
+
+    profile = EmployeeProfile.objects.get(id=id)
+    profile.status = request.POST.get('status')
+    profile.user_type = request.POST.get('user_type')
+    profile.save()
+
+    return redirect('user_data')
+
+from django.http import JsonResponse, HttpResponseForbidden
+from django.shortcuts import render
+from django.contrib.auth.decorators import login_required
+from django.db import connection
+
+
+@login_required
+def reports_page(request):
+    role = request.user.employeeprofile.user_type.strip().lower()
+    if role not in ['admin', 'supervisor']:
+        return HttpResponseForbidden("Not allowed")
+
+    return render(request, "reports.html")
+
+
+@login_required
+def reports_data(request):
+    with connection.cursor() as cursor:
+        cursor.execute("""
+            SELECT transaction_id
+            FROM dummy_table_unload_newww
+            ORDER BY transaction_id ASC
+        """)
+        rows = cursor.fetchall()
+
+    fshp = fgdrp = trf = 0
+    serials, lf, lg, lt = [], [], [], []
+
+    for (tid,) in rows:
+        number = ''.join(filter(str.isdigit, tid))
+
+        if tid.startswith('FGDRP'):
+            fgdrp += 1
+        elif tid.startswith('TRF'):
+            trf += 1
+        else:
+            fshp += 1   # default state
+
+        serials.append(number)
+        lf.append(fshp)
+        lg.append(fgdrp)
+        lt.append(trf)
+
+    return JsonResponse({
+        "pie": [fshp, fgdrp, trf],
+        "line": {
+            "serials": serials,
+            "fshp": lf,
+            "fgdrp": lg,
+            "trf": lt
+        },
+        "bar": [fshp, fgdrp, trf]
+    })

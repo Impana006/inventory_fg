@@ -1,9 +1,75 @@
 {% extends 'base.html' %}
+
 {% block content %}
 
 <div class="page-box">
 
-    <a href="/dashboard/" class="back-btn">←</a>
+    {% if request.user.is_authenticated %}
+
+    <!-- Left: Back -->
+    <div style="
+        position: fixed;
+        top: 8px;
+        left: 8px;
+        z-index: 9999;
+    ">
+        <button
+            onclick="history.back()"
+            style="
+                padding: 4px 10px;
+                font-size: 12px;
+                border-radius: 14px;
+                border: none;
+                background: #222;
+                color: #fff;
+                cursor: pointer;
+                box-shadow: 0 6px 14px rgba(0,0,0,0.25);
+            ">
+            ← Back
+        </button>
+    </div>
+
+    <!-- Right: Username + Logout -->
+    <div style="
+        position: fixed;
+        top: 8px;
+        right: 8px;
+        display: flex;
+        align-items: center;
+        gap: 6px;
+        z-index: 9999;
+    ">
+        <div style="
+            padding: 4px 10px;
+            font-size: 12px;
+            border-radius: 14px;
+            background: #ffffff;
+            box-shadow: 0 6px 14px rgba(0,0,0,0.25);
+            font-weight: 600;
+            color: #333;
+            max-width: 120px;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            white-space: nowrap;
+        ">
+            {{ request.user.username }}
+        </div>
+
+        <a href="/logout/"
+        style="
+                padding: 4px 10px;
+                font-size: 12px;
+                border-radius: 14px;
+                background: #b00020;
+                color: #fff;
+                text-decoration: none;
+                box-shadow: 0 6px 14px rgba(0,0,0,0.25);
+        ">
+            Logout
+        </a>
+    </div>
+
+    {% endif %}
 
     <h2 class="page-title">Unload</h2>
 
@@ -12,8 +78,18 @@
         <!-- SEARCH FORM -->
         <form method="post">
             {% csrf_token %}
-            Search by Shop Order Number:
-            <input type="text" name="search" required>
+            
+            <label class="label-scan">
+                Search by Shop Order Number :
+                <i class="fa-solid fa-camera"
+                onclick="startScan('search_input')"></i>
+            </label>
+
+            <input type="text"
+                id="search_input"
+                name="search"
+                required>
+
             <button type="submit">Search</button>
         </form>
 

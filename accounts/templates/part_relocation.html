@@ -1,9 +1,75 @@
 {% extends 'base.html' %}
+
 {% block content %}
 
 <div class="page-box">
 
-    <a href="/dashboard/" class="back-btn">←</a>
+    {% if request.user.is_authenticated %}
+
+    <!-- Left: Back -->
+    <div style="
+        position: fixed;
+        top: 8px;
+        left: 8px;
+        z-index: 9999;
+    ">
+        <button
+            onclick="history.back()"
+            style="
+                padding: 4px 10px;
+                font-size: 12px;
+                border-radius: 14px;
+                border: none;
+                background: #222;
+                color: #fff;
+                cursor: pointer;
+                box-shadow: 0 6px 14px rgba(0,0,0,0.25);
+            ">
+            ← Back
+        </button>
+    </div>
+
+    <!-- Right: Username + Logout -->
+    <div style="
+        position: fixed;
+        top: 8px;
+        right: 8px;
+        display: flex;
+        align-items: center;
+        gap: 6px;
+        z-index: 9999;
+    ">
+        <div style="
+            padding: 4px 10px;
+            font-size: 12px;
+            border-radius: 14px;
+            background: #ffffff;
+            box-shadow: 0 6px 14px rgba(0,0,0,0.25);
+            font-weight: 600;
+            color: #333;
+            max-width: 120px;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            white-space: nowrap;
+        ">
+            {{ request.user.username }}
+        </div>
+
+        <a href="/logout/"
+        style="
+                padding: 4px 10px;
+                font-size: 12px;
+                border-radius: 14px;
+                background: #b00020;
+                color: #fff;
+                text-decoration: none;
+                box-shadow: 0 6px 14px rgba(0,0,0,0.25);
+        ">
+            Logout
+        </a>
+    </div>
+
+    {% endif %}
 
     <h2 class="page-title">Part Re-Location</h2>
 
@@ -14,23 +80,35 @@
 
             <h4>FROM</h4>
 
-            <label>Location Barcode</label>
+            <label class="label-scan">
+                Location Barcode :
+                <i class="fa-solid fa-camera"
+                onclick="startScan('from_location_barcode')"></i>
+            </label>
+
             <input type="text"
-                   name="from_location_barcode"
-                   autocomplete="off"
-                   required>
+                id="from_location_barcode"
+                name="from_location_barcode"
+                autocomplete="off"
+                required>
 
-            {% if from_location_error %}
-            <p style="color:red; font-size:12px;">{{ from_location_error }}</p>
-            {% endif %}
+                {% if from_location_error %}
+                <p style="color:red; font-size:12px;">{{ from_location_error }}</p>
+                {% endif %}
 
 
 
-            <label>Box Barcode</label>
+            <label class="label-scan">
+                Box Barcode :
+                <i class="fa-solid fa-camera"
+                onclick="startScan('from_box_barcode')"></i>
+            </label>
+
             <input type="text"
-                   name="from_box_barcode"
-                   autocomplete="off"
-                   required>
+                id="from_box_barcode"
+                name="from_box_barcode"
+                autocomplete="off"
+                required>
 
             {% if from_box_error %}
             <p style="color:red; font-size:12px;">{{ from_box_error }}</p>
@@ -42,17 +120,30 @@
 
             <h4>TO</h4>
 
-            <label>Location Barcode</label>
-            <input type="text"
-                   name="to_location_barcode"
-                   autocomplete="off"
-                   required>
+            <label class="label-scan">
+                Location Barcode :
+                <i class="fa-solid fa-camera"
+                onclick="startScan('to_location_barcode')"></i>
+            </label>
 
-            <label>Box Barcode</label>
             <input type="text"
-                   name="to_box_barcode"
-                   autocomplete="off"
-                   required>
+                id="to_location_barcode"
+                name="to_location_barcode"
+                autocomplete="off"
+                required>
+
+            <label class="label-scan">
+                Box Barcode :
+                <i class="fa-solid fa-camera"
+                onclick="startScan('to_box_barcode')"></i>
+            </label>
+
+            <input type="text"
+                id="to_box_barcode"
+                name="to_box_barcode"
+                autocomplete="off"
+                required>
+
 
             {% if to_box_error %}
             <p style="color:red; font-size:12px;">{{ to_box_error }}</p>

@@ -5,21 +5,16 @@
     <link rel="stylesheet" href="{% static 'css/style.css' %}">
 </head>
 <body>
+<div class="bg-wrapper">
 
 <div class="container" id="container"
-     data-login-failed="{{ login_failed}}">
-
-
-
-
+     data-login-failed="{{ login_failed }}">
 
     <!-- REGISTER -->
     <div class="form-container sign-up-container">
         <form method="post" action="/register/">
             {% csrf_token %}
-            <h2 class="dashboard-title">
-                Register
-            </h2>
+            <h2 class="dashboard-title">Register</h2>
 
             <input name="employee_id" placeholder="Employee ID">
             <input name="name" placeholder="Name">
@@ -35,6 +30,13 @@
 
             <button type="submit">Register</button>
 
+            {% if register_success == "true" %}
+                <p style="color: green; font-weight: bold; margin-top: 10px;">
+                    Request sent to supervisor for approval
+                </p>
+            {% endif %}
+
+
             <p class="switch-text">
                 Already registered?
                 <span onclick="switchToLogin()">Login here</span>
@@ -46,9 +48,7 @@
     <div class="form-container sign-in-container">
         <form method="post" action="/">
             {% csrf_token %}
-            <h2 class="dashboard-title">
-                Employee Login
-            </h2>
+            <h2 class="dashboard-title">Employee Login</h2>
 
             <input name="username"
                    placeholder="Employee ID"
@@ -61,6 +61,13 @@
 
             <button type="submit">Login</button>
 
+            {% if login_failed == "not_approved" %}
+                <p style="color: green; font-weight: bold; margin-top: 10px;">
+                    Please wait for supervisor approval
+                </p>
+            {% endif %}
+
+
             <p class="switch-text">
                 New user?
                 <span onclick="switchToRegister()">Then please Register</span>
@@ -68,16 +75,14 @@
         </form>
     </div>
 
-    <!-- RED OVERLAY (VISUAL ONLY) -->
+    <!-- OVERLAY -->
     <div class="overlay-container">
         <div class="overlay">
             <div class="overlay-panel overlay-left">
-                <img  src="{% static 'image/auth_banner.png' %}" class="overlay-img">
+                <img src="{% static 'image/auth_banner.png' %}" class="overlay-img">
                 <h1 style="text-align: center;">Hello!</h1>
-                
             </div>
             <div class="overlay-panel overlay-right">
-                
                 <h1 style="text-align: center;">Welcome Back</h1>
                 <p style="text-align: center;">Login to continue</p>
             </div>
@@ -85,7 +90,8 @@
     </div>
 
 </div>
-
+</div>
 <script src="{% static 'js/auth.js' %}"></script>
+
 </body>
 </html>

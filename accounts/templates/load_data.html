@@ -3,25 +3,70 @@
 
 <div class="page-box">
 
-    <a href="/dashboard/" class="back-btn">←</a>
+    {% if request.user.is_authenticated %}
+
+    <!-- Back → Dashboard -->
+    <div style="position:fixed; top:8px; left:8px; z-index:9999;">
+        <a href="{% url 'dashboard' %}"
+           style="
+                padding:4px 10px;
+                font-size:12px;
+                border-radius:14px;
+                background:#222;
+                color:#fff;
+                box-shadow:0 6px 14px rgba(0,0,0,0.25);
+                text-decoration:none;
+                display:inline-block;">
+            ← Back
+        </a>
+    </div>
+
+    <!-- Username + Logout -->
+    <div style="position:fixed; top:8px; right:8px; display:flex; gap:6px; z-index:9999;">
+        <div style="
+            padding:4px 10px;
+            font-size:12px;
+            border-radius:14px;
+            background:#fff;
+            box-shadow:0 6px 14px rgba(0,0,0,0.25);
+            font-weight:600;
+            max-width:120px;
+            overflow:hidden;
+            text-overflow:ellipsis;
+            white-space:nowrap;">
+            {{ request.user.username }}
+        </div>
+
+        <a href="/logout/"
+           style="
+                padding:4px 10px;
+                font-size:12px;
+                border-radius:14px;
+                background:#b00020;
+                color:#fff;
+                text-decoration:none;
+                box-shadow:0 6px 14px rgba(0,0,0,0.25);">
+            Logout
+        </a>
+    </div>
+
+    {% endif %}
 
     <h2 class="page-title">Load</h2>
 
     <div class="inner-box">
-
         <form method="post">
             {% csrf_token %}
 
             <!-- SHOP ORDER BARCODE -->
-            <label>Shop Order Barcode :</label>
-            <input type="text"
-                   id="barcode"
-                   name="barcode"
-                   autofocus
-                   autocomplete="off">
+            <label class="label-scan">
+                Shop Order Barcode :
+                <i class="fa-solid fa-camera" onclick="startScan('barcode')"></i>
+            </label>
 
-            <small id="barcode-error"
-                   style="color:red; display:none; font-size:12px;">
+            <input type="text" id="barcode" name="barcode" autofocus autocomplete="off">
+
+            <small id="barcode-error" style="color:red; display:none; font-size:12px;">
                 Invalid Shop Order Barcode
             </small>
 
@@ -39,24 +84,26 @@
             <input id="plant_code" readonly>
 
             <!-- LOCATION BARCODE -->
-            <label>Location Barcode</label>
-            <input type="text"
-                   id="location_barcode"
-                   name="location_barcode"
+            <label class="label-scan">
+                Location Barcode :
+                <i class="fa-solid fa-camera" onclick="startScan('location_barcode')"></i>
+            </label>
+
+            <input type="text" id="location_barcode" name="location_barcode"
                    value="{{ record.location_barcode|default:'' }}"
                    {% if record.location_barcode %}readonly{% endif %}>
 
             <!-- BOX BARCODE -->
-            <label>Box Barcode</label>
-            <input type="text"
-                   id="box_barcode"
-                   name="box_barcode"
+            <label class="label-scan">
+                Box Barcode :
+                <i class="fa-solid fa-camera" onclick="startScan('box_barcode')"></i>
+            </label>
+
+            <input type="text" id="box_barcode" name="box_barcode"
                    value="{{ record.box_barcode|default:'' }}"
                    {% if record.box_barcode %}readonly{% endif %}>
 
-            <!-- VALIDATION / SUBMIT -->
             {% if success %}
-                <!-- Do nothing here, success message will show below -->
             {% elif record.location_barcode and record.box_barcode %}
                 <p style="color:red; font-weight:bold; margin-top:10px;">
                     Location and Box Barcode already located
@@ -64,7 +111,6 @@
             {% else %}
                 <button type="submit">Submit</button>
             {% endif %}
-
 
             {% if success %}
                 <p style="color:green; font-weight:bold; margin-top:10px;">
@@ -77,14 +123,11 @@
                     {{ error }}
                 </p>
             {% endif %}
-
         </form>
-
     </div>
-
 </div>
 
-<!-- JS -->
+<!-- ✅ Proper Debounced Autofill -->
 <script>
 const barcodeInput = document.getElementById("barcode");
 const errorMsg = document.getElementById("barcode-error");
@@ -173,5 +216,6 @@ document.addEventListener("DOMContentLoaded", function () {
     }
 });
 </script>
+
 
 {% endblock %}

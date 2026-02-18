@@ -1,39 +1,256 @@
 {% extends 'base.html' %}
+
 {% block content %}
 
-<div class="page-box">
+<style>
 
-    <a href="/dashboard/" class="back-btn">←</a>
+/* Page layout */
+.userdata{
+    padding:20px;
+}
+
+/* Inner container so table sits properly inside white box */
+.userdata .table-container{
+    background:#fff;
+    padding:15px 0 15px 15px;
+    border-radius:12px;
+    box-shadow:0 4px 10px rgba(0,0,0,0.06);
+    margin-top:10px;
+}
+
+/* Scrollable area */
+.userdata .table-area{
+    max-height:62vh;     /* not fixed height anymore */
+    overflow-y:auto;
+    overflow-x:auto;
+    border:1px solid #ddd;
+    border-radius:8px;
+    background:#fff;
+}
+
+
+/* Table structure */
+.userdata table{
+    width:100%;
+    min-width:100%;
+    border-collapse:collapse;
+    table-layout:fixed;
+    display:block;
+}
+
+.userdata table tr{
+    display:table;
+    width:100%;
+    table-layout:fixed;
+}
+
+
+/* Sticky header */
+.userdata th{
+    position:sticky;
+    top:0;
+    background:#8b0000;
+    color:white;
+    z-index:5;
+    text-align:left;
+    padding:12px 14px;
+    font-weight:600;
+}
+
+/* Body cells */
+.userdata td{
+    padding:12px 14px;
+    border-bottom:1px solid #eee;
+    word-wrap:break-word;
+}
+
+/* Column widths */
+/* First 4 columns */
+.userdata th:nth-child(1),
+.userdata td:nth-child(1){ width:16%; }
+
+.userdata th:nth-child(2),
+.userdata td:nth-child(2){ width:26%; }
+
+.userdata th:nth-child(3),
+.userdata td:nth-child(3){ width:18%; }
+
+.userdata th:nth-child(4),
+.userdata td:nth-child(4){ width:18%; }
+
+.userdata th:nth-child(5),
+.userdata td:nth-child(5){
+    width:22%;
+    white-space:nowrap;
+}
+/* Dropdown style */
+.userdata select{
+    width:100%;
+    padding:6px;
+    border-radius:6px;
+}
+
+/* Scrollbar look */
+.userdata .table-area::-webkit-scrollbar{
+    width:8px;
+}
+
+.userdata .table-area::-webkit-scrollbar-thumb{
+    background:#bbb;
+    border-radius:6px;
+}
+
+</style>
+
+
+<div class="page-box userdata">
+
+    {% if request.user.is_authenticated %}
+
+    <!-- Back → Dashboard -->
+    <div style="position:fixed; top:8px; left:8px; z-index:9999;">
+        <a href="{% url 'dashboard' %}"
+           style="
+                padding:4px 10px;
+                font-size:12px;
+                border-radius:14px;
+                background:#222;
+                color:#fff;
+                box-shadow:0 6px 14px rgba(0,0,0,0.25);
+                text-decoration:none;
+                display:inline-block;">
+            ← Back
+        </a>
+    </div>
+
+    <!-- Username + Logout -->
+    <div style="position:fixed; top:8px; right:8px; display:flex; gap:6px; z-index:9999;">
+        <div style="
+            padding:4px 10px;
+            font-size:12px;
+            border-radius:14px;
+            background:#fff;
+            box-shadow:0 6px 14px rgba(0,0,0,0.25);
+            font-weight:600;
+            max-width:120px;
+            overflow:hidden;
+            text-overflow:ellipsis;
+            white-space:nowrap;">
+            {{ request.user.username }}
+        </div>
+
+        <a href="/logout/"
+           style="
+                padding:4px 10px;
+                font-size:12px;
+                border-radius:14px;
+                background:#b00020;
+                color:#fff;
+                text-decoration:none;
+                box-shadow:0 6px 14px rgba(0,0,0,0.25);">
+            Logout
+        </a>
+    </div>
+
+    {% endif %}
+
+
 
     <h2 class="page-title">User Data</h2>
 
-    <div class="inner-box table-center">
+    <!-- Search + Save -->
+    <div style="display:flex; justify-content:center; gap:10px; margin-bottom:15px;">
+        <input type="text"
+               id="searchBox"
+               placeholder="Search by Employee ID or Name"
+               value="{{ request.GET.q }}"
+               style="padding:8px; width:300px;">
 
-        <table style="text-align: center;">
-            <tr>
-                <th>Employee ID</th>
-                <th>Name</th>
-                <th>User Type</th>
-                <th>Reset Password</th>
-            </tr>
-
-            {% for u in users %}
-            <tr>
-                <td>{{ u.employee_id }}</td>
-                <td>{{ u.name }}</td>
-                <td>{{ u.user_type }}</td>
-                <td>
-                    <a href="/admin/auth/user/{{ u.user.id }}/change/"
-                       target="_blank"
-                       class="btn reset-btn">
-                        Reset
-                    </a>
-                </td>
-            </tr>
-            {% endfor %}
-        </table>
-
+        <button form="saveForm" type="submit">Save</button>
     </div>
+
+    {% if message %}
+        <p style="color:green; text-align:center; font-weight:600;">
+            {{ message }}
+        </p>
+    {% endif %}
+
+
+    {% if users %}
+    <form method="post" id="saveForm">
+        {% csrf_token %}
+
+         <div class="table-container">
+
+            <div class="table-area">
+                <table>
+                    <tr>
+                        <th>Employee ID</th>
+                        <th>Name</th>
+                        <th>Status</th>
+                        <th>Role</th>
+                        {% if request.user.is_superuser %}
+                            <th>Reset Password</th>
+                        {% endif %}
+                    </tr>
+
+                    {% for u in users %}
+                    <tr>
+                        <td>{{ u.employee_id }}</td>
+                        <td>{{ u.name }}</td>
+
+                        <td>
+                            <select name="status_{{ u.id }}">
+                                <option value="Pending" {% if u.status == 'Pending' %}selected{% endif %}>Pending</option>
+                                <option value="Approved" {% if u.status == 'Approved' %}selected{% endif %}>Approved</option>
+                            </select>
+                        </td>
+
+                        <td>
+                            <select name="user_type_{{ u.id }}">
+                                <option value="Supervisor" {% if u.user_type == 'Supervisor' %}selected{% endif %}>Supervisor</option>
+                                <option value="Operator" {% if u.user_type == 'Operator' %}selected{% endif %}>Operator</option>
+                            </select>
+                        </td>
+
+                        {% if request.user.is_superuser %}
+                        <td>
+                            <a href="/admin/auth/user/{{ u.user.id }}/change/"
+                            target="_blank"
+                            class="btn reset-btn">
+                                Reset
+                            </a>
+                        </td>
+                        {% endif %}
+                    </tr>
+                    {% endfor %}
+                </table>
+            </div>
+        </div>
+    </form>
+    {% endif %}
+
 </div>
+
+<!-- 🔥 Auto Search Script -->
+<script>
+const searchBox = document.getElementById("searchBox");
+let timer = null;
+
+searchBox.addEventListener("input", function () {
+    clearTimeout(timer);
+    const value = this.value.trim();
+
+    timer = setTimeout(() => {
+        const url = new URL(window.location.href);
+        if (value) {
+            url.searchParams.set('q', value);
+        } else {
+            url.searchParams.delete('q');
+        }
+        window.location.href = url.toString();
+    }, 400);
+});
+</script>
 
 {% endblock %}

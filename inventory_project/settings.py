@@ -27,7 +27,7 @@ SECRET_KEY = 'django-insecure-%f1m=+dbqfr$gyud8bdai%s=k)g#6vbteuxykis@fe++#c(quq
 DEBUG = True
 
 ALLOWED_HOSTS = []
-
+ALLOWED_HOSTS = ['10.10.5.132', '127.0.0.1', 'localhost']
 
 # Application definition
 
@@ -39,6 +39,7 @@ INSTALLED_APPS = [
     'django.contrib.messages',
     'django.contrib.staticfiles',
     'accounts',
+    'sslserver',
 ]
 
 LOGIN_URL = '/'
@@ -136,3 +137,34 @@ STATIC_URL = 'static/'
 STATICFILES_DIRS = [
     os.path.join(BASE_DIR, 'static'),
 ]
+
+# LDAP server connection
+"""
+
+LDAP_SERVER = "192.168.62.11"  # just IP, port handled separately
+LDAP_PORT = 389
+
+LDAP_BIND_DN = "CN=toys-ordermgmt-svc,OU=SVC Accounts,DC=aequs,DC=com"
+LDAP_BIND_PASSWORD = "asdfghyujikol@1234567890"
+
+LDAP_USER_SEARCH_BASE = "OU=AQ-Email,DC=aequs,DC=com"
+LDAP_USERNAME_FIELD = "employeeID"  # matches your LDAPSearch filter
+
+LDAP_USER_ATTR_MAP = {
+    "first_name": "givenName",
+    "last_name": "sn",
+    "email": "mail",
+    "department": "department",
+    "employeeID": "employeeID"
+}
+
+# Django auth backends
+AUTHENTICATION_BACKENDS = [
+    'accounts.authentication.LDAPAuthenticationBackend',
+    'django.contrib.auth.backends.ModelBackend',
+]
+
+"""
+
+ALLOWED_HOSTS = ['*']
+

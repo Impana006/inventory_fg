@@ -2,17 +2,114 @@
 <!DOCTYPE html>
 <html>
 <head>
-    <!-- Local copy of Google Fonts CSS -->
-    <link rel="stylesheet" href="{% static 'css/tinos.css' %}">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
 
-    <!-- Main styles -->
+    <link rel="stylesheet" href="{% static 'css/tinos.css' %}">
     <link rel="stylesheet" href="{% static 'css/style.css' %}">
+
+    <!-- Font Awesome for camera icon -->
+    <link rel="stylesheet"
+          href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+
+    <style>
+    .logout-link {
+        text-decoration: none;
+        font-size: 18px;
+        font-weight: 600;
+        color: #8b0000;
+        transition: all 0.25s ease;
+    }
+
+    .logout-link:hover {
+        transform: scale(1.15);
+        text-shadow: 0 6px 14px rgba(0,0,0,0.5);
+    }
+
+    .label-scan{
+        display:flex;
+        align-items:center;
+        gap:8px;
+    }
+
+    .label-scan i{
+        font-size:18px;
+        cursor:pointer;
+        color:#333;
+    }
+
+    .label-scan i:hover{
+        color:#0a7cff;
+    }
+    </style>
 </head>
+
 <body class="{% block body_class %}{% endblock %}">
 
-    <div id="page-transition"></div>
 
+
+<div class="bg-wrapper">
+    <div id="page-transition"></div>
     {% block content %}{% endblock %}
+</div>
+
+<!-- ================= ZXing Scanner (GLOBAL) ================= -->
+<!-- ================= ZXing Scanner (FAST CLEAN) ================= -->
+
+<script src="https://unpkg.com/@zxing/library@latest"></script>
+
+<div id="scanner-container" style="
+    position:fixed;
+    bottom:20px;
+    right:20px;
+    width:300px;
+    height:120px;
+    display:none;
+    z-index:9999;
+    border:2px solid #444;
+    border-radius:6px;
+    overflow:hidden;
+    background:black;">
+
+    <video id="global-video-scanner"
+           style="width:100%; height:100%; object-fit:cover;"></video>
+</div>
+
+<script>
+let codeReader = new ZXing.BrowserMultiFormatReader();
+let activeInput = null;
+
+function startScan(inputId) {
+    activeInput = document.getElementById(inputId);
+
+    const container = document.getElementById('scanner-container');
+    container.style.display = 'block';
+
+    codeReader.decodeFromVideoDevice(
+        null,
+        'global-video-scanner',
+        (result, err) => {
+            if (result) {
+                activeInput.value = result.text;
+                activeInput.dispatchEvent(new Event('input'));
+                stopScanner();
+            }
+        },
+        {
+            video: {
+                facingMode: { ideal: "environment" },  // ✅ back camera on phones
+                width: { ideal: 640 },
+                height: { ideal: 240 }
+            }
+        }
+    );
+}
+
+function stopScanner() {
+    codeReader.reset();
+    document.getElementById('scanner-container').style.display = 'none';
+}
+</script>
+
 
 </body>
 </html>

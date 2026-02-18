@@ -7,14 +7,25 @@ from django.utils import timezone
 # EMPLOYEE PROFILE (unchanged)
 # ===============================
 class EmployeeProfile(models.Model):
+    ROLE_CHOICES = [
+        ('supervisor', 'Supervisor'),
+        ('operator', 'Operator'),
+    ]
+
+    STATUS_CHOICES = [
+        ('pending', 'Pending'),
+        ('approved', 'Approved'),
+    ]
+
     user = models.OneToOneField(User, on_delete=models.CASCADE)
     employee_id = models.CharField(max_length=50, unique=True)
     name = models.CharField(max_length=100)
-    user_type = models.CharField(max_length=20)
-    status = models.CharField(max_length=20, default='inactive')
+    user_type = models.CharField(max_length=20, choices=ROLE_CHOICES)
+    status = models.CharField(max_length=20, choices=STATUS_CHOICES, default='pending')
 
     def __str__(self):
         return self.employee_id
+
 
 
 # ======================================================
